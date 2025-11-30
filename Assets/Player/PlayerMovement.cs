@@ -5,6 +5,7 @@ public class PlayerMovement : MonoBehaviour
 {
     public float speed = 5f;
     private Rigidbody2D rb;
+    private Animator animator;
 
     public InputActionAsset controlsAsset;
     private InputAction moveAction;
@@ -14,6 +15,8 @@ public class PlayerMovement : MonoBehaviour
     {
         var playerMap = controlsAsset.FindActionMap("Player");
         moveAction = playerMap.FindAction("Move");
+
+        animator = GetComponent<Animator>();
     }
 
     private void OnEnable()
@@ -41,6 +44,24 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
+        // Fyzikální pohyb hráče
         rb.MovePosition(rb.position + moveInput * speed * Time.fixedDeltaTime);
+        
+        // Animace chůze
+        bool isMoving = moveInput.x != 0 || moveInput.y != 0;
+        if (animator != null)
+        {
+            animator.SetBool("IsMoving", isMoving);
+        }
+
+        // Otáčení postavy podle směru pohybu
+        if (moveInput.x < 0) 
+        {
+            transform.localScale = new Vector3(-1, 1, 1);
+        }
+        else if (moveInput.x > 0) 
+        {
+            transform.localScale = new Vector3(1, 1, 1);
+        }
     }
 }
