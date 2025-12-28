@@ -119,6 +119,17 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!114 &346804478 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2414431152454743352, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
+  m_PrefabInstance: {fileID: 1186004008}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -364,14 +375,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 425570343292174660, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
-      propertyPath: m_fontAsset
-      value: 
-      objectReference: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-    - target: {fileID: 425570343292174660, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
-      propertyPath: m_sharedMaterial
-      value: 
-      objectReference: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
     - target: {fileID: 856036284226413278, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
       propertyPath: m_Name
       value: player_idle_0
@@ -416,56 +419,28 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5764453665731903537, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
-      propertyPath: m_fontAsset
+    - target: {fileID: 8412806882955010086, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
+      propertyPath: speed
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8412806882955010086, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
+      propertyPath: regenDelay
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8412806882955010086, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
+      propertyPath: staminaBarFill
       value: 
-      objectReference: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-    - target: {fileID: 5764453665731903537, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
-      propertyPath: m_sharedMaterial
-      value: 
-      objectReference: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-    m_RemovedComponents:
-    - {fileID: 1659057347000890503, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
-    - {fileID: 1966478039931423350, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
-    - {fileID: 7639377694418454626, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
-    - {fileID: 3428675269302723288, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
-    m_RemovedGameObjects:
-    - {fileID: 5598117584865968583, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
-    - {fileID: 1600753451014784424, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
-    - {fileID: 7278635738184288238, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
-    - {fileID: 3839492571359861059, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
+      objectReference: {fileID: 346804478}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 856036284226413278, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1408546381}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
---- !u!1 &1408546371 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 856036284226413278, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
-  m_PrefabInstance: {fileID: 1186004008}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1408546380 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2073973640817912931, guid: d681dd7ec5de29c4ca1790bcbf9cac06, type: 3}
   m_PrefabInstance: {fileID: 1186004008}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1408546381
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1408546371}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ce5cf274c1ab7d94f963d9c07731d1b3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
-  speed: 5
-  dashForce: 25
-  dashDuration: 0.1
-  controlsAsset: {fileID: -944628639613478452, guid: c13d4d8d3c9886d4891df5b6a5375763, type: 3}
 --- !u!1 &1588165652
 GameObject:
   m_ObjectHideFlags: 0
