@@ -1,13 +1,11 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 [RequireComponent(typeof(RectTransform))]
-public class Item : MonoBehaviour
+public class Item : MonoBehaviour, IPointerClickHandler 
 {
-    [Header("Data")]
     public ItemData data;
-
-    [Header("UI")]
     public Image icon;
     public Image background;
 
@@ -27,6 +25,21 @@ public class Item : MonoBehaviour
         {
             if (icon != null) icon.sprite = data.icon;
             if (background != null) background.color = data.backgroundColor;
+        }
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        Debug.Log("Detekován klik myší na item!");
+
+        if (eventData.button == PointerEventData.InputButton.Left)
+        {
+            ShopManager shop = FindObjectOfType<ShopManager>();
+            
+            if (shop != null && inventoryGrid == shop.shopGrid)
+            {
+                shop.BuyItem(this);
+            }
         }
     }
 }
