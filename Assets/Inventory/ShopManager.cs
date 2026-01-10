@@ -127,7 +127,14 @@ public class ShopManager : MonoBehaviour
             }
         }
 
-        rect.localPosition = shopGrid.IndexToInventoryPosition(newItem, newItem.indexPosition);
+        Vector3 pos = shopGrid.IndexToInventoryPosition(newItem, newItem.indexPosition);
+
+        if (data.size.x == 1 && data.size.y == 1)
+        {
+            pos.y += 16f;
+        }
+
+        rect.localPosition = pos;
     }
 
     private void ClearShop()
@@ -149,13 +156,11 @@ public class ShopManager : MonoBehaviour
         }
     }
 
-    // Osekaná funkce pro sebrání předmětu zdarma
     public void BuyItem(Item itemToBuy)
     {
         if (itemToBuy == null || inventory == null) return;
         ItemData data = itemToBuy.data;
 
-        // Zkusíme vložit do inventáře hráče
         if (!inventory.AddItem(data))
         {
             Debug.LogWarning("Není místo v inventáři!");
@@ -164,7 +169,6 @@ public class ShopManager : MonoBehaviour
 
         Debug.Log($"Vzato zdarma: {data.name}");
 
-        // Vymazání itemu z paměti mřížky obchodu
         if (itemToBuy.inventoryGrid != null)
         {
             for (int xx = 0; xx < data.size.x; xx++)
@@ -178,7 +182,6 @@ public class ShopManager : MonoBehaviour
             }
         }
 
-        // Zničení GameObject a odstranění ze seznamu obchodu
         Destroy(itemToBuy.gameObject);
         currentMerchantItems?.Remove(data);
     }
