@@ -1,10 +1,13 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
+using UnityEngine.InputSystem; 
+using System; 
+using UnityEngine.Events;
 
 public static class InventorySettings
 {
     public static readonly Vector2Int slotSize = new(32, 32);
     public static readonly float slotScale = 1f;
+    // RotationSpeed odstraněn
 }
 
 public class Inventory : MonoBehaviour
@@ -12,9 +15,19 @@ public class Inventory : MonoBehaviour
     [Header("UI References")]
     public GameObject inventoryPanel;
 
+    [Header("Input")]
+    [SerializeField]
+    private InputAction toggleInventoryAction;
+
     [Header("Settings")]
-    public ItemData[] itemsData; // Sem v Unity přiřaď nějaké ItemData na test
+    public ItemData[] itemsData;
     public Item itemPrefab;
+
+    
+
+    [Header("Events")]
+    public UnityEvent<ItemData> OnItemEquipped; 
+    public UnityEvent OnItemUnequipped;
 
     public InventoryGrid gridOnMouse { get; set; }
     public InventoryGrid[] grids { get; private set; }
@@ -29,30 +42,33 @@ public class Inventory : MonoBehaviour
 
         if (inventoryPanel != null) inventoryPanel.SetActive(false);
         else Debug.LogError("Inventory Panel není přiřazen ve skriptu Inventory!");
+
+        toggleInventoryAction.performed += ctx => ToggleInventory();
     }
 
-    private void Update()
-    {
-        // Otevření / zavření inventáře pomocí 'I'
-        if (Keyboard.current.iKey.wasPressedThisFrame)
-        {
-            ToggleInventory();
-        }
-
-        // Přidání náhodného itemu pomocí 'Space' (pro testování plnění gridu)
-        if (Keyboard.current.spaceKey.wasPressedThisFrame)
-        {
-            if (itemsData != null && itemsData.Length > 0)
-            {
-                ItemData randomItem = itemsData[Random.Range(0, itemsData.Length)];
-                AddItem(randomItem);
-            }
-        }
-    }
+    private void OnEnable() => toggleInventoryAction.Enable();
+    private void OnDisable() => toggleInventoryAction.Disable();
 
     public void ToggleInventory()
     {
         if (inventoryPanel != null) inventoryPanel.SetActive(!inventoryPanel.activeSelf);
+    }
+    
+    public bool CanPlaceItemInGrid(Item item, InventoryGrid targetGrid)
+    {
+        if (item.data == null) return false;
+
+        if (targetGrid.isEquipSlot)
+        {
+            if (item.data.itemType != targetGrid.allowedItemType) return false;
+
+            // ZMĚNA: Používáme přímo data.size (bez rotace)
+            Vector2Int requiredSize = item.data.size; 
+            
+            if (requiredSize.x != targetGrid.gridSize.x || requiredSize.y != targetGrid.gridSize.y) return false;
+        }
+        
+        return true;
     }
 
     public void SelectItem(Item item)
@@ -90,15 +106,18 @@ public class Inventory : MonoBehaviour
 
     public bool AddItem(ItemData itemData)
     {
+        // ZMĚNA: Odstraněn cyklus "r" pro rotaci. Item se pokusí vložit jen jednou.
         for (int g = 0; g < grids.Length; g++)
         {
+            if (grids[g].isEquipSlot || grids[g].isShop) continue; 
+            
             for (int y = 0; y < grids[g].gridSize.y; y++)
             {
                 for (int x = 0; x < grids[g].gridSize.x; x++)
                 {
                     Vector2Int slotPosition = new Vector2Int(x, y);
 
-                    // Kontrola místa v gridu
+                    // Kontrola místa pro standardní velikost
                     if (!ExistsItem(slotPosition, grids[g], itemData.size.x, itemData.size.y))
                     {
                         Item newItem = Instantiate(itemPrefab);
@@ -132,9 +151,10 @@ public class Inventory : MonoBehaviour
                 }
             }
         }
-        Debug.Log("(Inventory) Nejsou volné sloty pro přidání předmětu!");
+        Debug.Log("(Inventory) Not enough slots found to add the item!");
         return false;
     }
+
 
     public void RemoveItem(Item item)
     {
@@ -147,21 +167,34 @@ public class Inventory : MonoBehaviour
         }
     }
 
+
     public void MoveItem(Item item, bool deselectItemInEnd = true)
     {
         Vector2Int slotPosition = GetSlotAtMouseCoords();
 
-        // Ochrana proti neplatné pozici nebo chybějícímu gridu
-        if (slotPosition.x == -1 || slotPosition.y == -1 || gridOnMouse == null)
+        // Ochrana proti neplatné pozici (pokud GetSlotAtMouseCoords vrátí -1,-1)
+        if (slotPosition.x == -1 || slotPosition.y == -1)
         {
              RevertItemToOriginalPosition(item);
              DeselectItem();
              return;
         }
 
-        // Kontrola hranic a překrývání v čistém gridu
-        if (ReachedBoundary(slotPosition, gridOnMouse, item.data.size.x, item.data.size.y) || 
-            ExistsItem(slotPosition, gridOnMouse, item.data.size.x, item.data.size.y))
+        if (!CanPlaceItemInGrid(item, gridOnMouse))
+        {
+            RevertItemToOriginalPosition(item);
+            DeselectItem(); 
+            return;
+        }
+
+        // ZMĚNA: Použití item.data.size místo correctedSize
+        if (ReachedBoundary(slotPosition, gridOnMouse, item.data.size.x, item.data.size.y))
+        {
+            RevertItemToOriginalPosition(item);
+            return;
+        }
+
+        if (ExistsItem(slotPosition, gridOnMouse, item.data.size.x, item.data.size.y))
         {
             RevertItemToOriginalPosition(item);
             return;
@@ -181,13 +214,24 @@ public class Inventory : MonoBehaviour
         }
 
         item.rectTransform.localPosition = IndexToInventoryPosition(item, item.indexPosition);
+        InventoryGrid oldGrid = originalInventoryGrid; 
+        
         item.inventoryGrid = gridOnMouse;
+        CheckEquipmentChange(oldGrid, gridOnMouse, item);
 
         if (deselectItemInEnd) DeselectItem();
     }
     
     public void SwapItem(Item overlapItem, Item oldSelectedItem)
     {
+        if (!CanPlaceItemInGrid(oldSelectedItem, gridOnMouse))
+        {
+             RevertItemToOriginalPosition(oldSelectedItem);
+             DeselectItem();
+             return;
+        }
+        
+        // ZMĚNA: Použití item.data.size
         if (ReachedBoundary(overlapItem.indexPosition, gridOnMouse, oldSelectedItem.data.size.x, oldSelectedItem.data.size.y))
         {
             return;
@@ -200,6 +244,11 @@ public class Inventory : MonoBehaviour
             RevertItemReferences(overlapItem);
             return;
         }
+
+        if (gridOnMouse.isEquipSlot)
+        {
+            OnItemEquipped?.Invoke(oldSelectedItem.data);
+        }
         
         SelectItem(overlapItem);
         MoveItem(oldSelectedItem, false);
@@ -209,6 +258,7 @@ public class Inventory : MonoBehaviour
     {
         if (item == null || originalInventoryGrid == null)
         {
+            Debug.LogError("Nelze vrátit item: Item nebo Původní Grid je null.");
             DeselectItem();
             return;
         }
@@ -219,6 +269,7 @@ public class Inventory : MonoBehaviour
         item.indexPosition = originalIndexPosition;
         item.inventoryGrid = originalInventoryGrid;
         
+        // ZMĚNA: Použití item.data.size
         for (int x = 0; x < item.data.size.x; x++)
         {
             for (int y = 0; y < item.data.size.y; y++)
@@ -235,6 +286,7 @@ public class Inventory : MonoBehaviour
     
     public void ClearItemReferences(Item item)
     {
+        // ZMĚNA: Použití item.data.size
         for (int x = 0; x < item.data.size.x; x++)
         {
             for (int y = 0; y < item.data.size.y; y++)
@@ -252,6 +304,7 @@ public class Inventory : MonoBehaviour
 
     public void RevertItemReferences(Item item)
     {
+        // ZMĚNA: Použití item.data.size
         for (int x = 0; x < item.data.size.x; x++)
         {
             for (int y = 0; y < item.data.size.y; y++)
@@ -295,6 +348,7 @@ public class Inventory : MonoBehaviour
 
     public Vector3 IndexToInventoryPosition(Item item, Vector2Int slotIndex)
     {
+        // ZMĚNA: Použití item.data.size pro výpočet středu
         Vector3 inventorizedPosition = new()
         {
             x = slotIndex.x * InventorySettings.slotSize.x + InventorySettings.slotSize.x * item.data.size.x / 2,
@@ -303,49 +357,58 @@ public class Inventory : MonoBehaviour
         return inventorizedPosition;
     }
 
+    // --- OPRAVA ZASEKÁVÁNÍ U EQUIP SLOTŮ ---
     public Vector2Int GetSlotAtMouseCoords()
+{
+    if (gridOnMouse == null) return new Vector2Int(-1, -1);
+
+    // Ochrana před dělením nulou
+    float scaleX = InventorySettings.slotSize.x * InventorySettings.slotScale;
+    float scaleY = InventorySettings.slotSize.y * InventorySettings.slotScale;
+    if (scaleX == 0f || scaleY == 0f) return new Vector2Int(-1, -1);
+
+    // Získání pozice myši
+    Vector2 mousePosition = Mouse.current != null 
+        ? Mouse.current.position.ReadValue() 
+        : Vector2.zero;
+
+    // Převod do lokálních souřadnic gridu
+    // Kamera je null pouze pro Screen Space Overlay — jinak předej správnou kameru
+    RectTransformUtility.ScreenPointToLocalPointInRectangle(
+        gridOnMouse.rectTransform,
+        mousePosition,
+        null,
+        out Vector2 localPoint
+    );
+
+    // Kontrola hranic (Pivot: Top-Left = (0, 1) => X kladné, Y záporné)
+    float width  = gridOnMouse.rectTransform.rect.width;
+    float height = gridOnMouse.rectTransform.rect.height;
+
+    if (localPoint.x < 0f || localPoint.x > width ||
+        localPoint.y > 0f || localPoint.y < -height)
     {
-        if (gridOnMouse == null) return new Vector2Int(-1, -1);
-
-        float scaleX = InventorySettings.slotSize.x * InventorySettings.slotScale;
-        float scaleY = InventorySettings.slotSize.y * InventorySettings.slotScale;
-        if (scaleX == 0f || scaleY == 0f) return new Vector2Int(-1, -1);
-
-        Vector2 mousePosition = Mouse.current != null 
-            ? Mouse.current.position.ReadValue() 
-            : Vector2.zero;
-
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            gridOnMouse.rectTransform,
-            mousePosition,
-            null,
-            out Vector2 localPoint
-        );
-
-        float width  = gridOnMouse.rectTransform.rect.width;
-        float height = gridOnMouse.rectTransform.rect.height;
-
-        if (localPoint.x < 0f || localPoint.x > width ||
-            localPoint.y > 0f || localPoint.y < -height)
-        {
-            return new Vector2Int(-1, -1);
-        }
-
-        Vector2Int slotPosition = new Vector2Int(
-            Mathf.FloorToInt(localPoint.x  / scaleX),
-            Mathf.FloorToInt(-localPoint.y / scaleY)
-        );
-
-        slotPosition.x = Mathf.Clamp(slotPosition.x, 0, gridOnMouse.gridSize.x - 1);
-        slotPosition.y = Mathf.Clamp(slotPosition.y, 0, gridOnMouse.gridSize.y - 1);
-
-        return slotPosition;
+        return new Vector2Int(-1, -1);
     }
+
+    // Výpočet slotu
+    Vector2Int slotPosition = new Vector2Int(
+        Mathf.FloorToInt(localPoint.x  / scaleX),
+        Mathf.FloorToInt(-localPoint.y / scaleY)
+    );
+
+    // Clamp pro drobné floating point odchylky na okraji gridu
+    slotPosition.x = Mathf.Clamp(slotPosition.x, 0, gridOnMouse.gridSize.x - 1);
+    slotPosition.y = Mathf.Clamp(slotPosition.y, 0, gridOnMouse.gridSize.y - 1);
+
+    return slotPosition;
+}
 
     public Item GetItemAtMouseCoords()
     {
         Vector2Int slotPosition = GetSlotAtMouseCoords();
         
+        // Pokud jsme mimo grid (-1, -1), vrátíme null
         if (slotPosition.x == -1 || gridOnMouse == null) return null;
 
         if (!ReachedBoundary(slotPosition, gridOnMouse, 1, 1))
@@ -358,5 +421,19 @@ public class Inventory : MonoBehaviour
     public Item GetItemFromSlotPosition(Vector2Int slotPosition)
     {
         return gridOnMouse.items[slotPosition.x, slotPosition.y];
+    }
+
+    private void CheckEquipmentChange(InventoryGrid oldGrid, InventoryGrid newGrid, Item item)
+    {
+        if (newGrid.isEquipSlot)
+        {
+            OnItemEquipped?.Invoke(item.data);
+            Debug.Log($"Equipped: {item.data.name}");
+        }
+        else if (oldGrid.isEquipSlot && !newGrid.isEquipSlot)
+        {
+            OnItemUnequipped?.Invoke();
+            Debug.Log("Unequipped");
+        }
     }
 }
