@@ -1,10 +1,11 @@
-using System.Collections.Generic;
+using System.Collections.Generic; // TOTO JE NOVÉ A DŮLEŽITÉ
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class Merchant : MonoBehaviour
 {
     [Header("Settings")]
+    // ZMĚNA: Pole [] je pryč, teď je to List!
     public List<ItemData> itemsForSale; 
 
     [Header("Interaction")]
@@ -35,16 +36,16 @@ public class Merchant : MonoBehaviour
                 }
                 else
                 {
+                    // Tady teď posíláme LIST, ne Pole
                     shopManager.OpenShop(itemsForSale);
                 }
             }
             else
             {
-                Debug.LogWarning("Merchant nemůže najít ShopManager nebo jeho panel!");
+                Debug.LogWarning("Merchant nemůže najít ShopManager nebo jeho panel! Je UI ve scéně?");
             }
         }
         
-        // Zavření obchodu pomocí klávesy Escape
         if (shopManager != null && shopManager.shopPanel != null && shopManager.shopPanel.activeSelf && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             shopManager.CloseShop();

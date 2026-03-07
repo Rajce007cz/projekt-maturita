@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ade881687d7154a4ab3ef54e610cdaec, type: 3}
+  m_Name: SmallHeal
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemName: Small Heal
+  itemType: 2
+  size: {x: 1, y: 1}
+  icon: {fileID: -9130130814017961481, guid: 23ee2704e5a1a874dbc6dc9b2da9ab19, type: 3}
+  backgroundColor: {r: 0.21568629, g: 0.21568629, b: 0.21568629, a: 0}
+  weaponAnimController: {fileID: 0}
+  price: 3
+  damage: 0
+  attackSpeed: 0
+  range: 0
+  potionEffectDescription: Adds 50HP
+  potionType: 1
+  buffDuration: 0
