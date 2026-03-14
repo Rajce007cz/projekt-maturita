@@ -105,6 +105,9 @@ public class PlayerHealth : MonoBehaviour
     // Pauza — hráč leží na zemi
     yield return new WaitForSeconds(respawnDelay);
 
+    // Zatmívačka
+    if (FadeManager.Instance != null)
+        FadeManager.Instance.FadeOut(fadeDuration);
 
     yield return new WaitForSeconds(fadeDuration);
 
@@ -127,6 +130,8 @@ public class PlayerHealth : MonoBehaviour
     // Návrat do hry — až teď hráč může znovu přijímat poškození
     isDead = false;
 
+    if (FadeManager.Instance != null)
+        FadeManager.Instance.FadeIn(fadeDuration);
 }
 
     public void UpgradeMaxHealth(float amount)
