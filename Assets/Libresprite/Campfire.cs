@@ -46,6 +46,7 @@ public class Campfire : MonoBehaviour
                         // Vezmeme pozici ohniště a přičteme k ní tvůj offset
                         Vector3 finalRespawnPos = transform.position + spawnOffset;
                         
+                        player.GetComponent<PlayerHealth>().SetRespawnPoint(finalRespawnPos);
                         Debug.Log("Checkpoint uložen! Hráč se oživí na pozici: " + finalRespawnPos);
                     }
                 }
@@ -65,6 +66,11 @@ public class Campfire : MonoBehaviour
         {
             playerIsClose = true;
             
+            // PŘIDÁNO: Když hráč projde kolem ohniště, odhalí se na mapě
+            if (MapDataTracker.Instance != null)
+            {
+                MapDataTracker.Instance.DiscoverCampfire(campfireID);
+            }
         }
     }
 

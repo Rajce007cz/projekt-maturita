@@ -1,17 +1,20 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections;
-using UnityEngine.UI; // Přidáno pro práci s UI (Image)
+using UnityEngine.UI; 
 
 public class PlayerMovement : MonoBehaviour
 {
+    [Header("Combat Reference")]
+    public PlayerCombat combatScript;
+
     public float speed = 5f;
     private Rigidbody2D rb;
     private Animator animator;
 
-    [Header("Dash Settings")]
     public float dashForce = 25f;
     public float dashDuration = 0.1f;
+    private InputAction dashAction;
     private bool isDashing = false;
 
     [Header("Stamina System")]
@@ -28,14 +31,17 @@ public class PlayerMovement : MonoBehaviour
 
     public InputActionAsset controlsAsset;
     private InputAction moveAction;
-    private InputAction dashAction;
     private Vector2 moveInput;
+
+    [Header("State Control")]
+    // Tohle můžeš přepínat zvenčí (např. z Timeline / Cutscene Manageru)
+    public bool isInCutscene = false; 
 
     private void Awake()
     {
         var playerMap = controlsAsset.FindActionMap("Player");
         moveAction = playerMap.FindAction("Move");
-        dashAction = playerMap.FindAction("Dash"); 
+        dashAction = playerMap.FindAction("Dash");
 
         animator = GetComponent<Animator>();
     }
@@ -59,13 +65,44 @@ public class PlayerMovement : MonoBehaviour
         dashAction.Disable();
     }
 
+    // Pomocná metoda pro zjištění, jestli je hráč zablokovaný
+    private bool IsPlayerLocked()
+    {
+        bool inDialogue = false;
+        // Kontrola, jestli existuje DialogueManager a jestli má zrovna aktivní panel
+        if (DialogueManager.Instance != null && DialogueManager.Instance.dialoguePanel.activeSelf)
+        {
+            inDialogue = true;
+        }
+
+        return isInCutscene || inDialogue;
+    }
+
     private void OnMove(InputAction.CallbackContext ctx)
     {
+        // Ignorovat vstupy, pokud je hráč zamčený
+        if (IsPlayerLocked()) return;
+        
         moveInput = ctx.ReadValue<Vector2>();
+    }
+    
+    public bool TryConsumeStamina(float amount)
+    {
+        if (currentStamina >= amount)
+        {
+            currentStamina -= amount;
+            lastStaminaConsumeTime = Time.time; 
+            UpdateStaminaUI();
+            return true;
+        }
+        return false;
     }
 
     private void OnDash(InputAction.CallbackContext ctx)
     {
+        // Nemůžeš dashovat, když jsi v dialogu nebo cutscéně
+        if (IsPlayerLocked()) return;
+
         if (!isDashing && TryConsumeStamina(dashCost))
         {
             StartCoroutine(DashCoroutine());
@@ -75,8 +112,6 @@ public class PlayerMovement : MonoBehaviour
     private void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        
-        // Inicializace staminy při startu hry
         currentStamina = maxStamina; 
         UpdateStaminaUI();
     }
@@ -84,10 +119,55 @@ public class PlayerMovement : MonoBehaviour
     private void Update()
     {
         RegenerateStamina();
+        
+        // Vynucení Idle stavu, pokud se hráč zamkne za běhu
+        if (IsPlayerLocked())
+        {
+            moveInput = Vector2.zero; // Vymaže uložený vstup
+            rb.linearVelocity = Vector2.zero; // Okamžitě zastaví fyzikální pohyb
+            
+            if (animator != null)
+            {
+                animator.SetBool("IsMoving", false);
+                animator.SetBool("IsDashing", false);
+            }
+        }
+    }
+
+    private void RegenerateStamina()
+    {
+        if (!isDashing && currentStamina < maxStamina && Time.time >= lastStaminaConsumeTime + regenDelay)
+        {
+            currentStamina += regenerationRate * Time.deltaTime;
+            currentStamina = Mathf.Min(currentStamina, maxStamina); 
+            UpdateStaminaUI();
+        }
+    }
+
+    private void UpdateStaminaUI()
+    {
+        if (staminaBarFill != null)
+        {
+            staminaBarFill.fillAmount = currentStamina / maxStamina;
+        }
     }
 
     private void FixedUpdate()
     {
+        // Pokud jsme zamčeni (dialog/cutscéna), už s pohybem nic neděláme
+        if (IsPlayerLocked()) return;
+
+        if (combatScript != null && combatScript.isAttacking)
+        {
+            rb.linearVelocity = Vector2.zero; 
+            
+            if (animator != null) 
+            {
+                animator.SetBool("IsMoving", false); 
+            }
+            return; 
+        }
+        
         if (isDashing) return; 
 
         rb.MovePosition(rb.position + moveInput * speed * Time.fixedDeltaTime);
@@ -107,10 +187,15 @@ public class PlayerMovement : MonoBehaviour
             transform.localScale = new Vector3(1, 1, 1);
         }
     }
-
+    
     private IEnumerator DashCoroutine()
     {
         isDashing = true;
+        
+        if (animator != null)
+        {
+            animator.SetBool("IsDashing", true);
+        }
         
         float direction = transform.localScale.x;
         rb.linearVelocity = new Vector2(direction * dashForce, rb.linearVelocity.y);
@@ -123,35 +208,10 @@ public class PlayerMovement : MonoBehaviour
         }
         
         isDashing = false;
-    }
-    public bool TryConsumeStamina(float amount)
-    {
-        if (currentStamina >= amount)
+        
+        if (animator != null)
         {
-            currentStamina -= amount;
-            lastStaminaConsumeTime = Time.time; 
-            UpdateStaminaUI();
-            return true;
-        }
-        return false;
-    }
-
-    private void RegenerateStamina()
-    {
-        // Regeneruje pouze pokud nedashujeme, stamina není plná a uplynul delay od posledního dashe
-        if (!isDashing && currentStamina < maxStamina && Time.time >= lastStaminaConsumeTime + regenDelay)
-        {
-            currentStamina += regenerationRate * Time.deltaTime;
-            currentStamina = Mathf.Min(currentStamina, maxStamina); 
-            UpdateStaminaUI();
-        }
-    }
-
-    private void UpdateStaminaUI()
-    {
-        if (staminaBarFill != null)
-        {
-            staminaBarFill.fillAmount = currentStamina / maxStamina;
+            animator.SetBool("IsDashing", false);
         }
     }
 

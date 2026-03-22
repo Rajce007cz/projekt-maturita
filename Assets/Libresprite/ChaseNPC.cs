@@ -150,6 +150,8 @@ public class ChaseNPC : MonoBehaviour, IDamageable
     {
         isDead = true;
 
+        FindObjectOfType<PlayerSouls>().AddSouls(3); // Číslo 20 změň na to, kolik duší má tento nepřítel zanechat
+        
         // 2. Spustíme animaci smrti
         if (animator != null) animator.SetTrigger("isDead"); 
         

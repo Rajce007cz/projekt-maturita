@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SwordController
+  m_Controller: {fileID: 9100000, guid: 5568eeac0c188764e9677d858b7b87e9, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: f4c47d215a8ae9f43b63558f76d9d991, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: b2990925d4504f642a0c54059903b392, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: e171a1439c3ae6540a381178aac9cffd, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 9f4028f7f82caa345974f73ebf7cee23, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: c57d3b67f201e39489e6c3cae493f16b, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 22eb65c3216eedb43a502125f9e36154, type: 2}

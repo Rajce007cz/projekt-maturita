@@ -18,7 +18,7 @@
                 {
                     "name": "Dash",
                     "type": "Button",
-                    "id": "9663f7e1-b57a-452d-bc14-756af9b24ee2",
+                    "id": "c2419f86-58e9-4671-b961-e03dabdcc9cb",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -83,7 +83,7 @@
                 },
                 {
                     "name": "",
-                    "id": "edc6e27f-464f-4729-9685-fb6250c929dd",
+                    "id": "125f1d50-d96c-4027-b31d-dd747c6e66d9",
                     "path": "<Keyboard>/space",
                     "interactions": "",
                     "processors": "",

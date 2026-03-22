@@ -24,7 +24,10 @@ public class PlayerSouls : MonoBehaviour
         UpdateSoulsUI();
 
         // PŘIDÁNO: Oznámíme QuestManageru, že hráč získal duše (a kolik)
-    
+        if (QuestManager.Instance != null)
+        {
+            QuestManager.Instance.NotifySoulsCollected(amount);
+        }
     }
 
     public bool SpendSouls(int amount)
